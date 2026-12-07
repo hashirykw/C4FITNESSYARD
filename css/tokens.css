@@ -1,66 +1,108 @@
-/* C4 Fitness Yard — design tokens
-   Brand: the C4 mark (white C, green 4), italic heavy caps, black yard with lime signal accents. */
+/* C4 Fitness Yard — design tokens (v2)
+   Two themes: Yard (dark, default) and Daylight (ivory). Photos, the hero, the 3D yard and the footer
+   stay dark in both — they carry a .dk context that re-declares the dark values. */
 
-@font-face{font-family:"Poppins";font-style:italic;font-weight:800;font-display:swap;src:url(../fonts/poppins-latin-800-italic.woff2) format("woff2")}
-@font-face{font-family:"Poppins";font-style:italic;font-weight:700;font-display:swap;src:url(../fonts/poppins-latin-700-italic.woff2) format("woff2")}
-@font-face{font-family:"Poppins";font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/poppins-latin-600-normal.woff2) format("woff2")}
-@font-face{font-family:"Manrope";font-style:normal;font-weight:200 800;font-display:swap;src:url(../fonts/manrope-var.woff2) format("woff2-variations"),url(../fonts/manrope-var.woff2) format("woff2")}
+@font-face{font-family:"Saira";font-style:italic;font-weight:100 900;font-stretch:50% 125%;font-display:swap;src:url(../fonts/saira-var-italic.woff2) format("woff2-variations"),url(../fonts/saira-var-italic.woff2) format("woff2")}
+@font-face{font-family:"Jakarta";font-style:normal;font-weight:200 800;font-display:swap;src:url(../fonts/jakarta-var.woff2) format("woff2-variations"),url(../fonts/jakarta-var.woff2) format("woff2")}
+@font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;src:url(../fonts/instrument-serif-italic.woff2) format("woff2")}
 @font-face{font-family:"DM Mono";font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/dm-mono-latin-500-normal.woff2) format("woff2")}
 
 :root{
-  /* ink: near-black with a green undertone, like the yard floor under track lights */
-  --ink-0:#070908;
-  --ink-1:#0b0e0c;
-  --ink-2:#111613;
-  --ink-3:#171d19;
-  --ink-4:#202822;
-  --line:rgba(226,240,230,.09);
-  --line-2:rgba(226,240,230,.16);
+  --f-display:"Saira","Arial Black",system-ui,sans-serif;
+  --f-serif:"Instrument Serif","Times New Roman",serif;
+  --f-body:"Jakarta",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"DM Mono",ui-monospace,Menlo,monospace;
 
-  --tx:#eef3ef;
-  --tx-2:#b4beb7;
-  --tx-3:#7f8a83;
-
-  /* brand green, taken from the 4 in the mark */
-  --g-1:#5fd36b;
-  --g-2:#3dbb4f;
-  --g-3:#219a3f;
-  --g-4:#14612a;
-  --g-grad:linear-gradient(100deg,#63d86e 0%,#36b14b 45%,#1d8239 100%);
-  /* lime signal — their plates, machine frames and poster highlights. Used for small sparks only */
-  --lime:#b4f03c;
-  --lime-dim:rgba(180,240,60,.14);
-
-  --wa:#25d366;
-
-  --f-display:"Poppins","Arial Black",system-ui,sans-serif;
-  --f-body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --f-mono:"DM Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
-
-  --r-1:6px;
-  --r-2:10px;
-  --r-3:16px;
-  --r-4:22px;
+  --r-1:8px;
+  --r-2:12px;
+  --r-3:18px;
+  --r-4:24px;
 
   --wrap:1240px;
   --gut:clamp(18px,4vw,40px);
-  --sec:clamp(84px,11vw,150px);
+  --sec:clamp(72px,9vw,124px);
 
   --ease-out:cubic-bezier(.16,1,.3,1);
   --ease-in:cubic-bezier(.7,0,.84,0);
   --ease-io:cubic-bezier(.87,0,.13,1);
+  --spring:cubic-bezier(.2,.9,.25,1.12);
   --t-1:.18s;
-  --t-2:.45s;
-  --t-3:.9s;
+  --t-2:.4s;
+  --t-3:.6s;
 
-  --glass:rgba(14,19,16,.52);
-  --glass-2:rgba(14,19,16,.74);
-  --blur:saturate(150%) blur(18px);
-
-  /* the italic angle of the logo — used for cuts, wipes and dividers */
   --slant:12deg;
+  --g-grad:linear-gradient(100deg,#6fe07a 0%,#3dbb4f 46%,#1d8239 100%);
+  --wa:#25d366;
+}
 
-  --shadow:0 30px 80px -30px rgba(0,0,0,.7),0 10px 30px -10px rgba(0,0,0,.5);
-
+/* ---------- Yard (dark) ---------- */
+:root,[data-theme="dark"],.dk,.hero,.phero,.ph,.cta,.nf,.foot,.yard,.ldr{
+  --bg-0:#050706;
+  --bg:#090c0a;
+  --bg-2:#0f1411;
+  --bg-3:#151b17;
+  --bg-4:#1e2620;
+  --line:rgba(220,240,226,.09);
+  --line-2:rgba(220,240,226,.17);
+  --tx:#f2f6f3;
+  --tx-2:#c6cfc9;
+  --tx-3:#949f98;
+  --acc:#3dbb4f;
+  --acc-hi:#74e37f;
+  --acc-lo:#1d7f37;
+  --on-acc:#03140a;
+  --acc-ink:#6fdc7b;           /* green that reads as text on this background */
+  --sig:#b8f23e;               /* lime signal: plates, sparks, small marks */
+  --sig-ink:#c2f55a;
+  --btn-ink:#f2f6f3;           /* solid neutral button */
+  --on-btn-ink:#06100a;
+  --card:linear-gradient(162deg,#151c18 0%,#0d1210 100%);
+  --card-2:linear-gradient(162deg,#1a221d 0%,#111713 100%);
+  --bevel:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -1px 0 rgba(0,0,0,.45);
+  --shadow:0 30px 70px -32px rgba(0,0,0,.85),0 8px 22px -12px rgba(0,0,0,.6);
+  --shadow-hi:0 40px 90px -30px rgba(0,0,0,.9),0 14px 34px -14px rgba(0,0,0,.65);
+  --glass:rgba(11,15,13,.62);
+  --glass-2:rgba(11,15,13,.86);
+  --solid-bar:rgba(9,12,10,.94);
+  --scrim:rgba(4,6,5,.62);
+  --spot:rgba(255,255,255,.07);
+  --field:rgba(255,255,255,.05);
+  --grain-op:.05;
   color-scheme:dark;
+}
+
+/* ---------- Daylight (ivory) ---------- */
+[data-theme="light"]{
+  --bg-0:#e9e6dc;
+  --bg:#f4f2ec;
+  --bg-2:#ffffff;
+  --bg-3:#efece4;
+  --bg-4:#e2ded2;
+  --line:rgba(16,28,20,.1);
+  --line-2:rgba(16,28,20,.19);
+  --tx:#0d1310;
+  --tx-2:#36413a;
+  --tx-3:#5d6862;
+  --acc:#1f8f3c;
+  --acc-hi:#2fae4b;
+  --acc-lo:#14692b;
+  --on-acc:#ffffff;
+  --acc-ink:#177a33;
+  --sig:#6ea417;
+  --sig-ink:#4d7a0a;
+  --btn-ink:#0d1310;
+  --on-btn-ink:#f4f2ec;
+  --card:linear-gradient(162deg,#ffffff 0%,#f7f5ef 100%);
+  --card-2:linear-gradient(162deg,#ffffff 0%,#f1eee6 100%);
+  --bevel:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(16,28,20,.06);
+  --shadow:0 26px 60px -34px rgba(20,36,26,.35),0 6px 18px -10px rgba(20,36,26,.14);
+  --shadow-hi:0 36px 80px -30px rgba(20,36,26,.42),0 12px 28px -12px rgba(20,36,26,.18);
+  --glass:rgba(250,249,245,.72);
+  --glass-2:rgba(250,249,245,.92);
+  --solid-bar:rgba(246,244,238,.95);
+  --scrim:rgba(18,24,20,.38);
+  --spot:rgba(31,143,60,.07);
+  --field:rgba(16,28,20,.04);
+  --grain-op:.035;
+  color-scheme:light;
 }

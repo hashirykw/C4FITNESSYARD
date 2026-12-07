@@ -27,7 +27,7 @@ function turfTexture(maxAniso, maxTex) {
   g.fillStyle = 'rgba(240,248,240,.9)';
   g.fillRect(70, 0, 16, H); g.fillRect(W - 86, 0, 16, H);
   // yard lines + numbers every 10 units
-  g.font = 'italic 800 96px Poppins, Arial Black, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = 'italic 800 96px Saira, Arial Black, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   for (let z = START - 4, n = 0; z > START - LEN + 4; z -= 6.5, n++) {
     const y = toCanvasY(z);
     g.fillStyle = 'rgba(240,248,240,.75)';
@@ -42,8 +42,8 @@ function turfTexture(maxAniso, maxTex) {
   MARK.forEach((z, i) => {
     const y = toCanvasY(z);
     g.save(); g.translate(W / 2, y);
-    const w = WORDS[i]; let size = 230; g.font = `italic 800 ${size}px Poppins, Arial Black, sans-serif`;
-    while (g.measureText(w).width > W - 220 && size > 60) { size -= 8; g.font = `italic 800 ${size}px Poppins, Arial Black, sans-serif`; }
+    const w = WORDS[i]; let size = 230; g.font = `italic 800 ${size}px Saira, Arial Black, sans-serif`;
+    while (g.measureText(w).width > W - 220 && size > 60) { size -= 8; g.font = `italic 800 ${size}px Saira, Arial Black, sans-serif`; }
     g.fillStyle = 'rgba(180,240,60,.82)'; g.fillText(w, 0, 0);
     g.font = '500 54px "DM Mono", monospace'; g.fillStyle = 'rgba(240,248,240,.7)';
     g.fillText('C' + (i + 1) + ' /4', 0, -size * .82);
@@ -56,11 +56,11 @@ function turfTexture(maxAniso, maxTex) {
 
 export function mount(host) {
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); }
+  const small = innerWidth < 760 || matchMedia('(hover: none)').matches;
+  try { renderer = new THREE.WebGLRenderer({ antialias: !small, powerPreference: small ? 'low-power' : 'high-performance' }); }
   catch (e) { return null; }
   if (!renderer.getContext()) return null;
-  const small = innerWidth < 760;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 1.75));
+  renderer.setPixelRatio(small ? Math.min(devicePixelRatio, 1) * .75 : Math.min(devicePixelRatio, 1.75));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   host.prepend(renderer.domElement);
@@ -111,7 +111,7 @@ export function mount(host) {
     for (let j = 0; j < 4; j++) { const p = new THREE.Mesh(plateG, j % 2 ? lime : green); p.rotation.x = Math.PI / 2; p.position.set(0, .6 + j * .12, 0); p.scale.setScalar(1 - j * .08); g.add(p); }
     g.position.set(x, 0, z); scene.add(g);
   }
-  for (let z = START - 6, i = 0; z > START - LEN + 8; z -= 11, i++) { rack(i % 2 ? 5.6 : -5.6, z); tree(i % 2 ? -5 : 5, z - 4.5); }
+  for (let z = START - 6, i = 0; z > START - LEN + 8; z -= small ? 16 : 11, i++) { rack(i % 2 ? 5.6 : -5.6, z); if (!small) tree(i % 2 ? -5 : 5, z - 4.5); }
 
   // the sled
   const sled = new THREE.Group();
@@ -126,38 +126,41 @@ export function mount(host) {
   sled.position.set(0, 0, START - 6); scene.add(sled);
 
   // dust in the light
-  const N = small ? 260 : 600, pos = new Float32Array(N * 3);
+  const N = small ? 0 : 600, pos = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) { pos[i * 3] = (Math.random() - .5) * 12; pos[i * 3 + 1] = Math.random() * 6; pos[i * 3 + 2] = START - Math.random() * LEN; }
   const dustG = new THREE.BufferGeometry(); dustG.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const dust = new THREE.Points(dustG, new THREE.PointsMaterial({ color: '#dff7c8', size: .035, transparent: true, opacity: .55, depthWrite: false }));
-  scene.add(dust);
+  if (N) scene.add(dust);
 
   // size
   function size() {
     const w = host.clientWidth, h = host.clientHeight;
     renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
   }
-  size(); addEventListener('resize', size);
+  size(); addEventListener('resize', () => { size(); target += 1e-3; });
 
   // motion
-  let target = 0, cur = 0, visible = true, raf = 0;
+  let target = 0, cur = -.01, visible = true, raf = 0;
   const clock = new THREE.Clock();
   const sledStart = START - 6, sledEnd = MARK[3] + 4;
+  let idle = 0, skip = 0;
   function frame() {
     raf = requestAnimationFrame(frame);
+    const d = target - cur;
+    // phones: render only while the sled is still moving; desktop keeps a slow idle drift
+    if (Math.abs(d) < .0004) { if (small || ++idle % 2) return; } else { idle = 0; if (small && (++skip & 1)) return; }
     const t = clock.getElapsedTime();
-    cur += (target - cur) * .075;
+    cur += d * (small ? .14 : .075);
     const z = sledStart + (sledEnd - sledStart) * cur;
     sled.position.z = z;
     sled.position.x = Math.sin(cur * 9) * .12;
-    sledPlates.forEach((p, i) => { p.rotation.y = t * .2 + i; });
+    if (!small) sledPlates.forEach((p, i) => { p.rotation.y = t * .2 + i; });
     const camX = Math.sin(cur * Math.PI * 2) * (small ? .9 : 1.3) + (small ? 0 : -1.5);
     cam.position.set(camX, small ? 3.3 : 2.5, z + (small ? 8.5 : 7));
     cam.lookAt(sled.position.x * .5 + (small ? 0 : -.6), .6, z - 9);
     key.position.set(0, 8, z + 3); key.target.position.set(0, 0, z - 4);
     rim.position.set(-2.2, 1.4, z - 1.5);
-    dust.rotation.y = Math.sin(t * .05) * .02;
-    dust.position.y = Math.sin(t * .3) * .05;
+    if (N) { dust.rotation.y = Math.sin(t * .05) * .02; dust.position.y = Math.sin(t * .3) * .05; }
     renderer.render(scene, cam);
   }
   const vis = new IntersectionObserver(es => {
@@ -165,7 +168,7 @@ export function mount(host) {
     if (visible && !raf) frame(); else if (!visible && raf) { cancelAnimationFrame(raf); raf = 0; }
   });
   vis.observe(host);
-  document.fonts && document.fonts.ready.then(() => { turf.material.map.dispose(); turf.material.map = turfTexture(renderer.capabilities.getMaxAnisotropy(), renderer.capabilities.maxTextureSize); turf.material.needsUpdate = true; });
+  document.fonts && document.fonts.load('italic 800 40px Saira').then(() => { turf.material.map.dispose(); turf.material.map = turfTexture(renderer.capabilities.getMaxAnisotropy(), renderer.capabilities.maxTextureSize); turf.material.needsUpdate = true; target += 1e-3; });
 
   return { progress(p) { target = p; } };
 }
